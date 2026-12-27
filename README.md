@@ -14,9 +14,13 @@ Independent website prototype for the Timeble daily photo/time guessing game.
 Serve this directory with any static web server, e.g. python3 -m http.server 4173.
 
 ## Planned production integrations
-- Supabase: approved photo bank, daily challenge assignment, aggregate anonymous game statistics and streak persistence.
+- Neon PostgreSQL: verified photo bank, candidate ingestion, moderation history, persisted daily challenge assignment and anonymous game results.
 - GitHub: independent repository for Timeble.
 - Vercel: separate deployment project within the existing ZRV team.
+
+## Photo sourcing and approval
+
+See docs/photo-sourcing-and-verification.md for the Flickr and Wikimedia Commons candidate-source strategy, mandatory visual/time/rights approval gates, timezone handling and UTC daily selection rules. The database migration is in db/migrations/0001_initial.sql.
 
 ## Separation
 No Site Commons credentials, databases, repositories, storage buckets, projects or environment variables are referenced by this code.
