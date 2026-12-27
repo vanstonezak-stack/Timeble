@@ -22,7 +22,8 @@ function formatDate(dateString) {
 function updateProgress() {
   const n = state.roundIndex + 1;
   $("#round-indicator").innerHTML = "ROUND 0" + n + " <span>OF 03</span>";
-  $("#photo-index").textContent = "0" + n + " / 03";
+  const photoIndex = $("#game-view .photo-index");
+  if (photoIndex) photoIndex.textContent = "0" + n + " / 03";
   $("#progress-fill").style.width = (n / 3 * 100) + "%";
   document.querySelectorAll(".round-mini").forEach((el,i) => {
     el.classList.toggle("active", i === state.roundIndex);
