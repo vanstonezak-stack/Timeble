@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0c1426" />
+  <meta name="description" content="Three photographs. Three exact time guesses. How well can you read the world? Play Timeble's daily challenge." />
+  <title>Timeble — A little game about time</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Timeble home"><span class="brand-mark">t.</span><span>timeble<span class="brand-dot">.</span><small>A LITTLE GAME ABOUT TIME</small></span></a>
+    <nav><button class="nav-link" data-open="how-modal">HOW TO PLAY</button><button class="nav-link" data-open="archive-modal">PAST DAYS</button></nav>
+    <button class="mobile-menu" aria-label="Open menu">☰</button>
+  </header>
+  <main id="top">
+    <section class="intro">
+      <div class="eyebrow"><span class="live-dot"></span> THE DAILY CHALLENGE <span class="eyebrow-divider">/</span> <span id="today-label">TODAY</span></div>
+      <h1>Read the light.<br><em>Guess the time.</em></h1>
+      <p class="lede">Three photographs from somewhere in the world. Three exact time guesses. How well can you read the moment?</p>
+      <div class="meta-pills"><span class="pill pill-accent">DAILY EDITION <b id="edition">001</b></span><span class="pill">3 ROUNDS</span><span class="pill">NO SIGN-UP</span></div>
+    </section>
+    <section class="game-shell" aria-live="polite">
+      <div class="game-topline"><div class="progress-label">YOUR DAILY RUN</div><div class="round-indicator" id="round-indicator">ROUND 01 <span>OF 03</span></div></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="game-grid" id="game-view">
+        <div class="photo-card">
+          <div class="photo-art" id="photo-art" aria-label="Illustrative placeholder for today's photograph">
+            <div class="photo-sky"></div><div class="photo-sun"></div><div class="photo-cloud cloud-a"></div><div class="photo-cloud cloud-b"></div><div class="photo-horizon"></div><div class="photo-mid"></div><div class="photo-front"></div><div class="photo-building building-a"></div><div class="photo-building building-b"></div><div class="photo-building building-c"></div>
+            <div class="photo-tag"><span class="pin-dot"></span> PHOTO 01 <span class="tag-divider">/</span> LOCATION HIDDEN</div>
+            <div class="photo-caption">A MOMENT, SOMEWHERE.</div>
+            <div class="photo-placeholder-note">DEMO ARTWORK · VERIFIED PHOTO BANK NOT CONNECTED</div>
+          </div>
+          <div class="photo-foot"><span><i class="tiny-lock">◉</i> Location revealed after your guess</span><span class="photo-index" id="photo-index">01 / 03</span></div>
+        </div>
+        <aside class="guess-card">
+          <div class="card-kicker">YOUR GUESS <span class="kicker-line"></span></div>
+          <h2>What time was<br>this photo taken?</h2>
+          <p class="hint">Look at the shadows, the sky and the quality of the light.</p>
+          <label class="input-label" for="time-input">ENTER YOUR BEST GUESS</label>
+          <div class="time-input-wrap"><input id="time-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" aria-describedby="time-help" /><span class="clock-icon">◷</span></div>
+          <div class="input-help" id="time-help">24-hour time <span>·</span> e.g. 17:42</div>
+          <p class="input-error" id="input-error" role="alert"></p>
+          <button class="primary-button" id="submit-guess">LOCK IN GUESS <span>↗</span></button>
+          <div class="scoring-note"><span class="sparkle">✳</span> Exact time = 1,000 points. Closer is better.</div>
+        </aside>
+      </div>
+      <div class="round-strip"><div class="strip-heading">TODAY'S THREE MOMENTS <span>YOUR PROGRESS</span></div><div class="round-cards" id="round-cards"><div class="round-mini active"><b>01</b><span><strong>Current photo</strong><small>Ready for your guess</small></span><i>●</i></div><div class="round-mini"><b>02</b><span><strong>Up next</strong><small>Waiting</small></span><i>○</i></div><div class="round-mini"><b>03</b><span><strong>Up next</strong><small>Waiting</small></span><i>○</i></div></div></div>
+    </section>
+    <section class="below-note"><div class="note-icon">✳</div><p><strong>A new perspective, every day.</strong><br>Everyone gets the same three moments. No clues, no clocks, no second chances.</p><span class="daily-reset">NEW CHALLENGE AT MIDNIGHT</span></section>
+  </main>
+  <footer><a class="footer-brand" href="#top">timeble<span>.</span></a><span>THREE PHOTOS. THREE GUESSES. ONE DAILY CHALLENGE.</span><span>© <span id="year"></span> TIMEBLE</span></footer>
+  <div class="modal-backdrop" id="how-modal"><section class="modal"><button class="modal-close" aria-label="Close">×</button><div class="eyebrow">THE RULES</div><h2>It's all about<br><em>the moment.</em></h2><ol><li><b>Look closely.</b><span>Study the light, shadows and surroundings in each photograph.</span></li><li><b>Make your guess.</b><span>Enter the exact time in 24-hour format, to the minute.</span></li><li><b>See how you did.</b><span>Get up to 1,000 points per round. Three rounds make a daily score out of 3,000.</span></li></ol><p class="modal-footnote">The daily challenge is the same for everyone. No account needed.</p></section></div>
+  <div class="modal-backdrop" id="archive-modal"><section class="modal"><button class="modal-close" aria-label="Close">×</button><div class="eyebrow">THE ARCHIVE</div><h2>Every day has<br><em>its moment.</em></h2><p class="modal-footnote">The daily archive will appear here once historical challenges are available.</p></section></div>
+  <script src="/app.js"></script>
+</body></html>
