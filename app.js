@@ -131,6 +131,20 @@ async function init() {
   }
 }
 document.querySelectorAll("[data-open]").forEach(button => button.addEventListener("click",() => $("#"+button.dataset.open).classList.add("open")));
+const mobileMenu = $(".mobile-menu");
+const mainNav = $("#main-nav");
+mobileMenu.addEventListener("click", () => {
+  const isOpen = mainNav.classList.toggle("mobile-open");
+  mobileMenu.setAttribute("aria-expanded", String(isOpen));
+  mobileMenu.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+  mobileMenu.textContent = isOpen ? "×" : "☰";
+});
+mainNav.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+  mainNav.classList.remove("mobile-open");
+  mobileMenu.setAttribute("aria-expanded", "false");
+  mobileMenu.setAttribute("aria-label", "Open menu");
+  mobileMenu.textContent = "☰";
+}));
 document.querySelectorAll(".modal-close").forEach(button => button.addEventListener("click",() => button.closest(".modal-backdrop").classList.remove("open")));
 document.querySelectorAll(".modal-backdrop").forEach(modal => modal.addEventListener("click",event => {if(event.target===modal)modal.classList.remove("open");}));
 document.addEventListener("keydown",event => {if(event.key==="Escape")document.querySelectorAll(".modal-backdrop.open").forEach(modal=>modal.classList.remove("open"));});
