@@ -1,22 +1,136 @@
-const $=s=>document.querySelector(s);
-const now=new Date();$('#today-label').textContent=now.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'}).toUpperCase();$('#year').textContent=now.getFullYear();
-const dayIndex=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);$('#edition').textContent=String(dayIndex%999+1).padStart(3,'0');
-// Demo-only rounds: no real photograph or capture timestamp is represented here.
-// Production rounds must be populated exclusively from the approved, verified photo bank.
-const rounds=[
- {demoTime:'17:59',location:'Round one · demo answer',description:'A verified location will appear here after the live photo bank is connected.'},
- {demoTime:'08:14',location:'Round two · demo answer',description:'A verified location will appear here after the live photo bank is connected.'},
- {demoTime:'12:36',location:'Round three · demo answer',description:'A verified location will appear here after the live photo bank is connected.'}
-];
-let round=0,guesses=[],scores=[];
-function circularDifference(a,b){return Math.min(Math.abs(a-b),1440-Math.abs(a-b));}
-function scoreGuess(guess,answer){const d=circularDifference(guess,answer);return Math.round(50+950*Math.pow(1-d/720,2));}
-function parseTime(v){const m=/^(\d{2}):(\d{2})$/.exec(v);if(!m)return null;const h=Number(m[1]),min=Number(m[2]);if(h>23||min>59)return null;return h*60+min;}
-function fmt(m){return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;}
-function updateProgress(){const n=round+1;$('#round-indicator').innerHTML=`ROUND 0${n} <span>OF 03</span>`;$('#photo-index').textContent=`0${n} / 03`;$('#progress-fill').style.width=`${n/3*100}%`;document.querySelectorAll('.round-mini').forEach((el,i)=>{el.classList.toggle('active',i===round);el.classList.toggle('done',i<round);const status=el.querySelector('small'),icon=el.querySelector('i');status.textContent=i<round?'Guess submitted':i===round?'Ready for your guess':'Waiting';icon.textContent=i<round?'✓':i===round?'●':'○';});}
-function renderResults(){const total=scores.reduce((a,b)=>a+b,0);$('#game-view').innerHTML=`<div class="result-view" style="grid-column:1/-1"><div class="eyebrow">DAILY CHALLENGE / COMPLETE</div><h2 style="font-size:clamp(34px,5vw,54px);letter-spacing:-2px;margin:18px 0 8px">You read the light.</h2><p class="lede">Three moments. Three guesses. Here's your demo score.</p><div class="result-score"><div><small>YOUR DAILY SCORE</small><strong>${total.toLocaleString('en-GB')}</strong><small>OUT OF 3,000 POINTS</small></div><div style="color:var(--accent);font-size:12px;font-weight:800">3 / 3 COMPLETE</div></div><div class="result-rows">${rounds.map((r,i)=>`<div class="result-row"><div><small>ROUND 0${i+1} · YOUR GUESS</small><b>${fmt(guesses[i])}</b></div><div><small>DEMO ANSWER</small><b>${r.demoTime}</b></div><strong>+ ${scores[i]} PTS</strong></div>`).join('')}</div><p class="restart-note">These are illustrative demo answers, not verified challenge data. The production photo bank is not connected yet.</p><button class="primary-button" id="play-again" style="width:240px;margin-top:24px">PLAY DEMO AGAIN ↗</button></div>`;$('#play-again').addEventListener('click',()=>location.reload());}
-$('#time-input').addEventListener('input',e=>{let v=e.target.value.replace(/[^0-9]/g,'').slice(0,4);if(v.length>2)v=v.slice(0,2)+':'+v.slice(2);e.target.value=v;$('#input-error').textContent='';});
-$('#submit-guess').addEventListener('click',()=>{const val=parseTime($('#time-input').value);if(val===null){$('#input-error').textContent='Enter a valid time between 00:00 and 23:59.';$('#time-input').focus();return;}guesses.push(val);scores.push(scoreGuess(val,parseTime(rounds[round].demoTime)??0));round++;if(round===3){renderResults();return;}updateProgress();$('#time-input').value='';$('#input-error').textContent='';$('#photo-art').style.filter=['hue-rotate(0deg)','hue-rotate(24deg)','hue-rotate(-22deg)'][round];$('.photo-tag').innerHTML=`<span class="pin-dot"></span> PHOTO 0${round+1} <span class="tag-divider">/</span> LOCATION HIDDEN`;$('#submit-guess').focus();});
-$('#time-input').addEventListener('keydown',e=>{if(e.key==='Enter')$('#submit-guess').click();});
-document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>$('#'+b.dataset.open).classList.add('open')));document.querySelectorAll('.modal-close').forEach(b=>b.addEventListener('click',()=>b.closest('.modal-backdrop').classList.remove('open')));document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-backdrop.open').forEach(m=>m.classList.remove('open'));});
-updateProgress();
+const $ = (selector) => document.querySelector(selector);
+const state = { challenge: null, roundIndex: 0, results: [], playerToken: null, busy: false };
+const dayNames = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+const monthNames = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+
+function getPlayerToken() {
+  let token = localStorage.getItem("timeble-player-token");
+  if (!token) {
+    token = crypto.randomUUID ? crypto.randomUUID() + crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2,"0")).join("");
+    localStorage.setItem("timeble-player-token", token);
+  }
+  return token;
+}
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function formatDate(dateString) {
+  const [year,month,day] = dateString.split("-").map(Number);
+  const date = new Date(Date.UTC(year,month-1,day));
+  return dayNames[date.getUTCDay()] + " " + String(day).padStart(2,"0") + " " + monthNames[month-1] + " " + year;
+}
+function updateProgress() {
+  const n = state.roundIndex + 1;
+  $("#round-indicator").innerHTML = "ROUND 0" + n + " <span>OF 03</span>";
+  $("#photo-index").textContent = "0" + n + " / 03";
+  $("#progress-fill").style.width = (n / 3 * 100) + "%";
+  document.querySelectorAll(".round-mini").forEach((el,i) => {
+    el.classList.toggle("active", i === state.roundIndex);
+    el.classList.toggle("done", i < state.roundIndex);
+    el.querySelector("small").textContent = i < state.roundIndex ? "Guess submitted" : i === state.roundIndex ? "Ready for your guess" : "Waiting";
+    el.querySelector("i").textContent = i < state.roundIndex ? "✓" : i === state.roundIndex ? "●" : "○";
+  });
+}
+function renderUnavailable(message) {
+  $("#game-view").innerHTML = '<section class="unavailable"><div class="note-icon">✳</div><div class="eyebrow">THE DAILY PHOTO BANK</div><h2>Good things take<br><em>a little time.</em></h2><p>' + escapeHTML(message || "We are preparing the verified photo collection. A challenge will appear here once three photographs have passed the capture-time, timezone, visual and image-rights checks.") + '</p><span class="daily-reset">NO DEMO ANSWERS · NO UNVERIFIED PHOTOS</span></section>';
+  $("#round-indicator").innerHTML = 'PHOTO BANK <span>IN PREPARATION</span>';
+  $("#progress-fill").style.width = "0%";
+  document.querySelectorAll(".round-mini").forEach(el => {
+    el.classList.remove("active","done");
+    el.querySelector("small").textContent = "Awaiting verified photo";
+    el.querySelector("i").textContent = "○";
+  });
+}
+function renderRound() {
+  const round = state.challenge.rounds[state.roundIndex];
+  updateProgress();
+  $("#game-view").innerHTML = '<div class="photo-card"><div class="photo-art"><img src="' + escapeHTML(round.imageUrl) + '" alt="' + escapeHTML(round.title) + '" loading="eager"><div class="photo-tag"><span class="pin-dot"></span> PHOTO 0' + (state.roundIndex+1) + ' <span class="tag-divider">/</span> LOCATION HIDDEN</div><div class="photo-caption">A MOMENT, SOMEWHERE.</div></div><div class="photo-foot"><span><i class="tiny-lock">◉</i> Location revealed after your guess</span><span class="photo-index">0' + (state.roundIndex+1) + ' / 03</span></div></div><aside class="guess-card"><div class="card-kicker">YOUR GUESS <span class="kicker-line"></span></div><h2>What time was<br>this photo taken?</h2><p class="hint">Look at the shadows, the sky and the quality of the light.</p><label class="input-label" for="time-input">ENTER YOUR BEST GUESS</label><div class="time-input-wrap"><input id="time-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"><span class="clock-icon">◷</span></div><div class="input-help">24-hour time <span>·</span> e.g. 17:42</div><p class="input-error" id="input-error" role="alert"></p><button class="primary-button" id="submit-guess">LOCK IN GUESS <span>↗</span></button><div class="scoring-note"><span class="sparkle">✳</span> Exact time = 1,000 points. Closer is better.</div></aside>';
+  const input = $("#time-input");
+  input.addEventListener("input", e => {
+    let value = e.target.value.replace(/[^0-9]/g,"").slice(0,4);
+    if (value.length > 2) value = value.slice(0,2) + ":" + value.slice(2);
+    e.target.value = value;
+    $("#input-error").textContent = "";
+  });
+  input.addEventListener("keydown", e => { if (e.key === "Enter") submitGuess(); });
+  $("#submit-guess").addEventListener("click", submitGuess);
+}
+function parseTime(value) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) return null;
+  const [h,m] = value.split(":").map(Number);
+  return h * 60 + m;
+}
+async function submitGuess() {
+  if (state.busy) return;
+  const guess = $("#time-input").value;
+  if (parseTime(guess) === null) {
+    $("#input-error").textContent = "Enter a valid time between 00:00 and 23:59.";
+    $("#time-input").focus();
+    return;
+  }
+  state.busy = true;
+  $("#submit-guess").disabled = true;
+  $("#submit-guess").textContent = "CHECKING YOUR GUESS…";
+  try {
+    const round = state.challenge.rounds[state.roundIndex];
+    const response = await fetch("/api/guess", {
+      method: "POST",
+      headers: {"content-type":"application/json"},
+      body: JSON.stringify({challengeId:state.challenge.challengeId,roundId:round.roundId,guess,playerToken:state.playerToken})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Your guess could not be checked.");
+    state.results[state.roundIndex] = data;
+    renderReveal(data, round);
+  } catch (error) {
+    $("#input-error").textContent = error.message;
+    $("#submit-guess").disabled = false;
+    $("#submit-guess").textContent = "LOCK IN GUESS ↗";
+  } finally {
+    state.busy = false;
+  }
+}
+function renderReveal(result, round) {
+  updateProgress();
+  $("#game-view").innerHTML = '<div class="photo-card"><div class="photo-art"><img src="' + escapeHTML(round.imageUrl) + '" alt="' + escapeHTML(round.title) + '"><div class="photo-tag"><span class="pin-dot"></span> PHOTO 0' + (state.roundIndex+1) + ' <span class="tag-divider">/</span> REVEALED</div><div class="photo-caption">A MOMENT, SOMEWHERE.</div></div><div class="photo-foot"><span>Photograph by ' + escapeHTML(result.photographer) + '</span><span class="photo-index">0' + (state.roundIndex+1) + ' / 03</span></div></div><aside class="guess-card reveal-card"><div class="card-kicker">THE REVEAL <span class="kicker-line"></span></div><div class="reveal-score"><small>ROUND SCORE</small><strong>' + Number(result.score).toLocaleString("en-GB") + '</strong><span> / 1,000 POINTS</span></div><div class="reveal-times"><div><small>YOUR GUESS</small><b>' + escapeHTML(result.guess) + '</b></div><div><small>ACTUAL TIME</small><b class="actual-time">' + escapeHTML(result.answer) + '</b></div></div><div class="reveal-location"><small>WHERE IT WAS TAKEN</small><b>' + escapeHTML(result.location) + '</b><span>' + escapeHTML(result.timezone) + '</span></div><div class="reveal-credit">Photo: ' + escapeHTML(result.photographer) + ' · ' + escapeHTML(result.licence) + ' · <a href="' + escapeHTML(result.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Original source ↗</a></div><button class="primary-button" id="next-round">' + (state.roundIndex === 2 ? "SEE DAILY RESULTS" : "NEXT PHOTO") + ' <span>↗</span></button></aside>';
+  $("#next-round").addEventListener("click", () => {
+    if (state.roundIndex === 2) renderResults();
+    else { state.roundIndex++; renderRound(); }
+  });
+}
+function renderResults() {
+  const total = state.results.reduce((sum,result) => sum + Number(result.score),0);
+  $("#game-view").innerHTML = '<div class="result-view" style="grid-column:1/-1"><div class="eyebrow">DAILY CHALLENGE / COMPLETE</div><h2 style="font-size:clamp(34px,5vw,54px);letter-spacing:-2px;margin:18px 0 8px">You read the light.</h2><p class="lede">Three moments. Three guesses. Your score is locked in.</p><div class="result-score"><div><small>YOUR DAILY SCORE</small><strong>' + total.toLocaleString("en-GB") + '</strong><small>OUT OF 3,000 POINTS</small></div><div style="color:var(--accent);font-size:12px;font-weight:800">3 / 3 COMPLETE</div></div><div class="result-rows">' + state.results.map((r,i) => '<div class="result-row"><div><small>ROUND 0' + (i+1) + ' · YOUR GUESS</small><b>' + escapeHTML(r.guess) + '</b></div><div><small>ACTUAL TIME</small><b>' + escapeHTML(r.answer) + '</b></div><strong>+ ' + Number(r.score).toLocaleString("en-GB") + ' PTS</strong></div>').join("") + '</div><p class="restart-note">Your daily result is saved anonymously on this device.</p><button class="primary-button" id="share-score" style="width:240px;margin-top:24px">SHARE YOUR SCORE ↗</button></div>';
+  $("#round-indicator").innerHTML = "CHALLENGE <span>COMPLETE</span>";
+  $("#progress-fill").style.width = "100%";
+  document.querySelectorAll(".round-mini").forEach(el => {el.classList.remove("active");el.classList.add("done");});
+  $("#share-score").addEventListener("click", async () => {
+    const text = "I scored " + total.toLocaleString("en-GB") + "/3,000 on Timeble today. Can you read the light?";
+    if (navigator.share) { try { await navigator.share({title:"My Timeble score",text,url:location.origin}); } catch {} }
+    else if (navigator.clipboard) { await navigator.clipboard.writeText(text + " " + location.origin); $("#share-score").textContent = "SCORE COPIED ✓"; }
+  });
+}
+async function init() {
+  $("#year").textContent = new Date().getUTCFullYear();
+  $("#today-label").textContent = "UTC DAILY EDITION";
+  state.playerToken = getPlayerToken();
+  try {
+    const response = await fetch("/api/challenge",{cache:"no-store"});
+    const data = await response.json();
+    if (!response.ok) return renderUnavailable(data.error);
+    if (!Array.isArray(data.rounds) || data.rounds.length !== 3) return renderUnavailable();
+    state.challenge = data;
+    $("#today-label").textContent = formatDate(data.challengeDate);
+    const start = new Date(Date.UTC(2026,0,1));
+    const today = new Date(data.challengeDate + "T00:00:00Z");
+    $("#edition").textContent = String(Math.max(1,Math.floor((today-start)/86400000)+1)).padStart(3,"0");
+    renderRound();
+  } catch {
+    renderUnavailable("We couldn't reach the challenge service. Please refresh in a moment.");
+  }
+}
+document.querySelectorAll("[data-open]").forEach(button => button.addEventListener("click",() => $("#"+button.dataset.open).classList.add("open")));
+document.querySelectorAll(".modal-close").forEach(button => button.addEventListener("click",() => button.closest(".modal-backdrop").classList.remove("open")));
+document.querySelectorAll(".modal-backdrop").forEach(modal => modal.addEventListener("click",event => {if(event.target===modal)modal.classList.remove("open");}));
+document.addEventListener("keydown",event => {if(event.key==="Escape")document.querySelectorAll(".modal-backdrop.open").forEach(modal=>modal.classList.remove("open"));});
+init();
