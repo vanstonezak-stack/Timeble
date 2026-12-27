@@ -3,12 +3,13 @@
 Independent website prototype for the Timeble daily photo/time guessing game.
 
 ## Current status
-- Responsive dark-mode frontend and interactive three-round demo.
+- Responsive After Hours frontend connected to the daily challenge and server-side guess APIs.
+- Internal photo-bank review screen is mapped in the Figma blueprint; candidate ingestion UI is still to be built.
 - 24-hour time input validation (HH:MM).
 - Circular midnight-safe time difference calculation.
 - Quadratic score formula: 50 + 950 * (1 - d / 720)^2, rounded to the nearest integer.
 - No registration or user account required.
-- **Important:** the current photographs are illustrative CSS artwork and the three answer times are demo values. They are not real photographs or verified capture timestamps. The production game must only display images from an approved photo bank after original capture-time, timezone, provenance and licence checks.
+- **Current production state:** the photo bank is empty. The live UI will show a preparation state rather than serve demo artwork or fabricated answer times. Gameplay starts only after three fully verified, rights-cleared photographs are available.
 
 ## Run locally
 Serve this directory with any static web server, e.g. python3 -m http.server 4173.
