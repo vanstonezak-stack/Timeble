@@ -15,7 +15,7 @@
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="site-header">
     <a class="brand" href="#top" aria-label="Timeble home"><span class="brand-mark">t.</span><span>timeble<span class="brand-dot">.</span><small>A LITTLE GAME ABOUT TIME</small></span></a>
-    <nav id="main-nav"><button class="nav-link" data-open="how-modal">HOW TO PLAY</button><button class="nav-link" data-open="archive-modal">PAST DAYS</button></nav>
+    <nav id="main-nav"><button class="nav-link" data-open="how-modal">HOW TO PLAY</button><button class="nav-link" data-open="leaderboard-modal">LEADERBOARD</button><button class="nav-link" data-open="archive-modal">PAST DAYS</button></nav>
     <button class="mobile-menu" aria-label="Open menu" aria-controls="main-nav" aria-expanded="false">☰</button>
   </header>
   <main id="top">
@@ -56,6 +56,6 @@
   </main>
   <footer><a class="footer-brand" href="#top">timeble<span>.</span></a><span>THREE PHOTOS. THREE GUESSES. ONE DAILY CHALLENGE.</span><span>© <span id="year"></span> TIMEBLE</span></footer>
   <div class="modal-backdrop" id="how-modal"><section class="modal"><button class="modal-close" aria-label="Close">×</button><div class="eyebrow">THE RULES</div><h2>It's all about<br><em>the moment.</em></h2><ol><li><b>Look closely.</b><span>Study the light, shadows and surroundings in each photograph.</span></li><li><b>Make your guess.</b><span>Enter the exact time in 24-hour format, to the minute.</span></li><li><b>See how you did.</b><span>Get up to 1,000 points per round. Three rounds make a daily score out of 3,000.</span></li></ol><p class="modal-footnote">The daily challenge is the same for everyone. No account needed.</p></section></div>
-  <div class="modal-backdrop" id="archive-modal"><section class="modal"><button class="modal-close" aria-label="Close">×</button><div class="eyebrow">THE ARCHIVE</div><h2>Every day has<br><em>its moment.</em></h2><p class="modal-footnote">The daily archive will appear here once historical challenges are available.</p></section></div>
+  <div class="modal-backdrop" id="leaderboard-modal"><section class="modal leaderboard-modal"><button class="modal-close" aria-label="Close">×</button><div class="eyebrow">TODAY’S COMPETITION</div><h2>Daily<br><em>leaderboard.</em></h2><p class="modal-footnote">Scores are ranked after all three guesses are complete. Players are anonymous.</p><div id="leaderboard-content" aria-live="polite"><p class="leaderboard-loading">Loading today’s scores…</p></div></section></div>\n  <div class="modal-backdrop" id="archive-modal"><section class="modal"><button class="modal-close" aria-label="Close">×</button><div class="eyebrow">THE ARCHIVE</div><h2>Every day has<br><em>its moment.</em></h2><p class="modal-footnote">The daily archive will appear here once historical challenges are available.</p></section></div>
   <script src="/app.js"></script>
 </body></html>
