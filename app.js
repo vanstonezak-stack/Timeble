@@ -130,7 +130,26 @@ async function init() {
     renderUnavailable("We couldn't reach the challenge service. Please refresh in a moment.");
   }
 }
-document.querySelectorAll("[data-open]").forEach(button => button.addEventListener("click",() => $("#"+button.dataset.open).classList.add("open")));
+async function loadLeaderboard() {
+  const content = $("#leaderboard-content");
+  content.innerHTML = '<p class="leaderboard-loading">Loading today\'s scores…</p>';
+  try {
+    const response = await fetch("/api/leaderboard?playerToken=" + encodeURIComponent(state.playerToken), {cache:"no-store"});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Leaderboard unavailable.");
+    if (!data.entries.length) {
+      content.innerHTML = '<p class="leaderboard-empty">No completed scores yet today. Finish all three rounds to claim the first place.</p>';
+      return;
+    }
+    content.innerHTML = '<div class="leaderboard-summary">' + data.players + ' COMPLETED PLAYERS TODAY' + (data.yourRank ? '<span>YOUR POSITION · #' + data.yourRank + '</span>' : '') + '</div><div class="leaderboard-table"><div class="leaderboard-head"><span>RANK</span><span>PLAYER</span><span>SCORE</span></div>' + data.entries.map(entry => '<div class="leaderboard-entry' + (entry.is_you ? ' is-you' : '') + '"><b>#' + entry.rank + '</b><span>' + escapeHTML(entry.player) + (entry.is_you ? ' <small>YOU</small>' : '') + '</span><strong>' + Number(entry.score).toLocaleString("en-GB") + '</strong></div>').join("") + '</div>' + (data.players > data.entries.length ? '<p class="leaderboard-footnote">Showing the top 100 scores.</p>' : '');
+  } catch (error) {
+    content.innerHTML = '<p class="leaderboard-empty">' + escapeHTML(error.message) + '</p>';
+  }
+}
+document.querySelectorAll("[data-open]").forEach(button => button.addEventListener("click",() => {
+  $("#"+button.dataset.open).classList.add("open");
+  if (button.dataset.open === "leaderboard-modal") loadLeaderboard();
+}));
 const mobileMenu = $(".mobile-menu");
 const mainNav = $("#main-nav");
 mobileMenu.addEventListener("click", () => {
